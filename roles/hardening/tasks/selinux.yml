@@ -1,0 +1,17 @@
+---
+- name: Ensure SELinux management dependency is present
+  ansible.builtin.dnf:
+    name: libselinux-python3
+    state: present
+  failed_when: false
+
+- name: Set SELinux to {{ selinux_state }} ({{ selinux_policy }})
+  ansible.posix.selinux:
+    state: "{{ selinux_state }}"
+    policy: "{{ selinux_policy }}"
+  register: selinux_result
+
+- name: Note if a reboot is required for SELinux state change
+  ansible.builtin.debug:
+    msg: "SELinux change requires a reboot to take full effect."
+  when: selinux_result.reboot_required | default(false)

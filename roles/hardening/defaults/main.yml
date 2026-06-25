@@ -1,0 +1,56 @@
+---
+# Master toggles for each hardening area
+harden_ssh: true
+harden_selinux: true
+harden_auditd: true
+harden_pwpolicy: true
+harden_sysctl: true
+harden_packages: true
+
+# --- SSH ---
+ssh_permit_root_login: "no"
+ssh_password_authentication: "no"
+ssh_permit_empty_passwords: "no"
+ssh_max_auth_tries: 4
+ssh_login_grace_time: 60
+ssh_client_alive_interval: 300
+ssh_client_alive_count_max: 0
+ssh_ciphers: "chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr"
+ssh_macs: "hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com"
+ssh_kex: "curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512"
+
+# --- SELinux ---
+selinux_state: enforcing
+selinux_policy: targeted
+
+# --- Password policy (pam_pwquality + login.defs) ---
+pw_minlen: 14
+pw_dcredit: -1   # require at least 1 digit
+pw_ucredit: -1   # require at least 1 uppercase
+pw_lcredit: -1   # require at least 1 lowercase
+pw_ocredit: -1   # require at least 1 special char
+pw_max_days: 90
+pw_min_days: 1
+pw_warn_age: 7
+
+# --- sysctl ---
+sysctl_settings:
+  net.ipv4.ip_forward: 0
+  net.ipv4.conf.all.accept_source_route: 0
+  net.ipv4.conf.all.accept_redirects: 0
+  net.ipv4.conf.all.send_redirects: 0
+  net.ipv4.conf.all.rp_filter: 1
+  net.ipv4.conf.all.log_martians: 1
+  net.ipv4.icmp_echo_ignore_broadcasts: 1
+  kernel.randomize_va_space: 2
+  kernel.kptr_restrict: 2
+
+# --- Packages to remove (insecure/legacy) ---
+packages_to_remove:
+  - telnet-server
+  - telnet
+  - rsh-server
+  - rsh
+  - ypbind
+  - ypserv
+  - tftp-server

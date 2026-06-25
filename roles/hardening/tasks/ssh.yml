@@ -1,0 +1,24 @@
+---
+- name: Set sshd configuration directives
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "^#?\\s*{{ item.key }}\\b"
+    line: "{{ item.key }} {{ item.value }}"
+    state: present
+    validate: "/usr/sbin/sshd -t -f %s"
+  loop:
+    - { key: "PermitRootLogin", value: "{{ ssh_permit_root_login }}" }
+    - { key: "PasswordAuthentication", value: "{{ ssh_password_authentication }}" }
+    - { key: "PermitEmptyPasswords", value: "{{ ssh_permit_empty_passwords }}" }
+    - { key: "MaxAuthTries", value: "{{ ssh_max_auth_tries }}" }
+    - { key: "LoginGraceTime", value: "{{ ssh_login_grace_time }}" }
+    - { key: "ClientAliveInterval", value: "{{ ssh_client_alive_interval }}" }
+    - { key: "ClientAliveCountMax", value: "{{ ssh_client_alive_count_max }}" }
+    - { key: "Ciphers", value: "{{ ssh_ciphers }}" }
+    - { key: "MACs", value: "{{ ssh_macs }}" }
+    - { key: "KexAlgorithms", value: "{{ ssh_kex }}" }
+    - { key: "X11Forwarding", value: "no" }
+    - { key: "IgnoreRhosts", value: "yes" }
+  loop_control:
+    label: "{{ item.key }}"
+  notify: Restart sshd

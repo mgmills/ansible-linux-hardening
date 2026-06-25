@@ -1,0 +1,31 @@
+---
+- name: Verify we are on a supported RHEL-family OS
+  ansible.builtin.assert:
+    that:
+      - ansible_os_family == "RedHat"
+      - ansible_distribution_major_version | int >= 8
+    fail_msg: "This role supports RHEL-family 8/9 only (found {{ ansible_distribution }} {{ ansible_distribution_major_version }})."
+
+- name: SSH hardening
+  ansible.builtin.import_tasks: ssh.yml
+  when: harden_ssh | bool
+
+- name: SELinux enforcement
+  ansible.builtin.import_tasks: selinux.yml
+  when: harden_selinux | bool
+
+- name: auditd baseline
+  ansible.builtin.import_tasks: auditd.yml
+  when: harden_auditd | bool
+
+- name: Password policy
+  ansible.builtin.import_tasks: pwpolicy.yml
+  when: harden_pwpolicy | bool
+
+- name: Kernel / sysctl hardening
+  ansible.builtin.import_tasks: sysctl.yml
+  when: harden_sysctl | bool
+
+- name: Remove legacy/insecure packages
+  ansible.builtin.import_tasks: packages.yml
+  when: harden_packages | bool

@@ -1,0 +1,35 @@
+---
+- name: Install auditd
+  ansible.builtin.dnf:
+    name: audit
+    state: present
+
+- name: Enable and start auditd
+  ansible.builtin.service:
+    name: auditd
+    enabled: true
+    state: started
+
+- name: Deploy baseline audit rules
+  ansible.builtin.copy:
+    dest: /etc/audit/rules.d/hardening.rules
+    owner: root
+    group: root
+    mode: "0640"
+    content: |
+      # Managed by ansible-linux-hardening — baseline rules
+      # Identity / account changes
+      -w /etc/passwd -p wa -k identity
+      -w /etc/group -p wa -k identity
+      -w /etc/shadow -p wa -k identity
+      -w /etc/sudoers -p wa -k scope
+      -w /etc/sudoers.d/ -p wa -k scope
+      # Login / session
+      -w /var/log/lastlog -p wa -k logins
+      -w /var/run/faillock/ -p wa -k logins
+      # Privilege escalation
+      -a always,exit -F arch=b64 -S execve -C uid!=euid -F euid=0 -k priv_esc
+      # Time changes
+      -a always,exit -F arch=b64 -S adjtimex,settimeofday,clock_settime -k time_change
+      -w /etc/localtime -p wa -k time_change
+  notify: Reload audit rules

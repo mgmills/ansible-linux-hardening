@@ -1,0 +1,5 @@
+---
+- name: Remove legacy / insecure packages
+  ansible.builtin.dnf:
+    name: "{{ packages_to_remove }}"
+    state: absent
